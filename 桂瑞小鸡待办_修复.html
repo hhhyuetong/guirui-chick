@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐣 守护桂瑞小鸡</title>
+<style>
+  
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #fffdf5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .card {
+    width: 300px;
+    background: #fffdf5;
+    border-radius: 20px;
+    border: 1px solid #e8e0c8;
+    padding: 18px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+
+  /* 小鸡区域 */
+  .chick-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chick-svg {
+    animation: chickBob 2.4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes chickBob {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50%       { transform: translateY(-6px) rotate(1deg); }
+  }
+  .speech {
+    flex: 1;
+    background: white;
+    border: 1px solid #ddd8c0;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: #5a4a28;
+    line-height: 1.5;
+    position: relative;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .speech::before {
+    content: '';
+    position: absolute;
+    left: -7px; top: 10px;
+    border: 5px solid transparent;
+    border-right-color: #ddd8c0;
+  }
+  .speech::after {
+    content: '';
+    position: absolute;
+    left: -5px; top: 11px;
+    border: 4px solid transparent;
+    border-right-color: white;
+  }
+
+  /* 日期 */
+  .date-line {
+    font-size: 11px;
+    color: #a09070;
+    letter-spacing: 0.5px;
+  }
+
+  /* 输入 */
+  .input-row {
+    display: flex;
+    gap: 7px;
+  }
+  .input-row input {
+    flex: 1;
+    border: 1px solid #ddd8c0;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    background: white;
+    color: #333;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-row input:focus { border-color: #c8b030; }
+  .add-btn {
+    background: #f0d830;
+    border: none;
+    border-radius: 10px;
+    padding: 0 13px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #5a4800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .add-btn:hover  { background: #e0c820; }
+  .add-btn:active { transform: scale(0.96); }
+
+  /* 待办列表 */
+  .todo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 20px;
+  }
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    background: white;
+    border: 1px solid #e8e0c8;
+    border-radius: 10px;
+    transition: opacity 0.2s;
+  }
+  .todo-item.done { opacity: 0.42; }
+  .todo-item.done .todo-text { text-decoration: line-through; }
+
+  .chk {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid #c8b830;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .chk.on { background: #f0d830; border-color: #a89010; }
+  .chk.on::after {
+    content: '';
+    width: 5px; height: 9px;
+    border: 2px solid #5a4800;
+    border-top: none; border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    display: block;
+  }
+
+  .todo-text {
+    flex: 1;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.4;
+  }
+  .del-btn {
+    background: none; border: none;
+    cursor: pointer;
+    color: #bbb;
+    font-size: 16px;
+    line-height: 1;
+    padding: 1px 3px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .del-btn:hover { color: #e05050; }
+
+  .empty-hint {
+    font-size: 12px;
+    color: #bbb;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  /* 进度条 */
+  .prog-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .prog-bg {
+    flex: 1; height: 5px;
+    background: #eee8d0;
+    border-radius: 3px; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: #f0d830;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .prog-txt {
+    font-size: 11px;
+    color: #a09070;
+    white-space: nowrap;
+  }
+
+  /* 完成庆祝 */
+  .confetti-wrap {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+  }
+  .confetti-wrap.show { display: block; }
+  .dot {
+    position: absolute;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    animation: fall 1.4s ease forwards;
+  }
+  @keyframes fall {
+    0%   { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(200px) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- 小鸡 -->
+  <div class="chick-row">
+    <svg class="chick-svg" width="80" height="88" viewBox="0 0 110 120">
+      <ellipse cx="55" cy="90" rx="35" ry="28" fill="#7ec850"/>
+      <ellipse cx="24" cy="88" rx="14" ry="10" fill="#6ab840" transform="rotate(-20 24 88)"/>
+      <ellipse cx="86" cy="88" rx="14" ry="10" fill="#6ab840" transform="rotate(20 86 88)"/>
+      <ellipse cx="55" cy="78" rx="30" ry="32" fill="#f8d830"/>
+      <polygon points="55,72 48,80 62,80" fill="#f07820"/>
+      <circle cx="43" cy="65" r="8" fill="white"/>
+      <circle cx="67" cy="65" r="8" fill="white"/>
+      <rect x="32" y="58" width="22" height="14" rx="6" fill="#1a1a1a"/>
+      <rect x="56" y="58" width="22" height="14" rx="6" fill="#1a1a1a"/>
+      <rect x="53" y="63" width="4" height="3" rx="1" fill="#1a1a1a"/>
+      <ellipse cx="38" cy="62" rx="4" ry="3" fill="#3a3a3a"/>
+      <ellipse cx="62" cy="62" rx="4" ry="3" fill="#3a3a3a"/>
+      <ellipse cx="36" cy="61" rx="1.5" ry="1" fill="rgba(255,255,255,0.25)"/>
+      <ellipse cx="60" cy="61" rx="1.5" ry="1" fill="rgba(255,255,255,0.25)"/>
+      <ellipse cx="55" cy="46" rx="8" ry="12" fill="#f8d830"/>
+      <ellipse cx="44" cy="50" rx="6" ry="9" fill="#f0cc20"/>
+      <ellipse cx="66" cy="50" rx="6" ry="9" fill="#f0cc20"/>
+      <line x1="44" y1="116" x2="38" y2="120" stroke="#f07820" stroke-width="3" stroke-linecap="round"/>
+      <line x1="44" y1="116" x2="44" y2="120" stroke="#f07820" stroke-width="3" stroke-linecap="round"/>
+      <line x1="44" y1="116" x2="50" y2="120" stroke="#f07820" stroke-width="3" stroke-linecap="round"/>
+      <line x1="66" y1="116" x2="60" y2="120" stroke="#f07820" stroke-width="3" stroke-linecap="round"/>
+      <line x1="66" y1="116" x2="66" y2="120" stroke="#f07820" stroke-width="3" stroke-linecap="round"/>
+      <line x1="66" y1="116" x2="72" y2="120" stroke="#f07820" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="speech" id="speech-txt">今天要完成的，都交给我来盯！</div>
+  </div>
+
+  <!-- 日期 -->
+  <div class="date-line" id="date-line"></div>
+
+  <!-- 输入 -->
+  <div class="input-row">
+    <input type="text" id="inp" placeholder="添加一件要做的事…" maxlength="40"/>
+    <button class="add-btn" onclick="addTodo()">+ 加</button>
+  </div>
+
+  <!-- 列表 -->
+  <div class="todo-list" id="todo-list">
+    <div class="empty-hint" id="empty-hint">还没有任务，让小鸡歇会儿~</div>
+  </div>
+
+  <!-- 进度 -->
+  <div class="prog-row">
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-txt" id="prog-txt">0 / 0</div>
+  </div>
+
+</div>
+
+<!-- 庆祝撒花 -->
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+  const says = ["狗肉99","为母则刚","原来我们的心~遥远的像太阳与地球🌍"
+  ];
+  let sayIdx = 0;
+  let todos = JSON.parse(localStorage.getItem('chick_todos') || '[]');
+
+  function save() { localStorage.setItem('chick_todos', JSON.stringify(todos)); }
+
+  function setDate() {
+    const d = new Date();
+    const days = ['周日','周一','周二','周三','周四','周五','周六'];
+    document.getElementById('date-line').textContent =
+      d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 · ' + days[d.getDay()];
+  }
+
+  function updateSay(txt) {
+    const el = document.getElementById('speech-txt');
+    if (txt) { el.textContent = txt; return; }
+    el.textContent = says[sayIdx % says.length];
+    sayIdx++;
+  }
+
+  function render() {
+    const list = document.getElementById('todo-list');
+    const empty = document.getElementById('empty-hint');
+    const done = todos.filter(t => t.done).length;
+    const total = todos.length;
+    document.getElementById('prog-fill').style.width = total ? Math.round(done/total*100)+'%' : '0%';
+    document.getElementById('prog-txt').textContent = done + ' / ' + total;
+
+    // remove old items (keep empty-hint)
+    while (list.children.length > 1) list.removeChild(list.lastChild);
+
+    if (total === 0) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    todos.forEach((t, i) => {
+      const row = document.createElement('div');
+      row.className = 'todo-item' + (t.done ? ' done' : '');
+
+      const chk = document.createElement('div');
+      chk.className = 'chk' + (t.done ? ' on' : '');
+      chk.onclick = () => {
+        todos[i].done = !todos[i].done; save();
+        const nowDone = todos.filter(x=>x.done).length;
+        if (todos[i].done) {
+          updateSay('✓ 完成！小鸡为你骄傲！');
+          if (nowDone === todos.length && todos.length > 0) setTimeout(celebrate, 300);
+        } else {
+          updateSay(says[sayIdx++ % says.length]);
+        }
+        render();
+      };
+
+      const txt = document.createElement('div');
+      txt.className = 'todo-text';
+      txt.textContent = t.text;
+
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.textContent = '×';
+      del.title = '删除';
+      del.onclick = () => { todos.splice(i, 1); save(); render(); updateSay(); };
+
+      row.appendChild(chk);
+      row.appendChild(txt);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function addTodo() {
+    const inp = document.getElementById('inp');
+    const val = inp.value.trim();
+    if (!val) return;
+    todos.push({ text: val, done: false });
+    inp.value = '';
+    save(); render();
+    updateSay('加油！小鸡盯着你！');
+  }
+
+  document.getElementById('inp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  function celebrate() {
+    updateSay('🎉 全部完成！今晚去嗑桂瑞！');
+    const wrap = document.getElementById('confetti');
+    wrap.innerHTML = '';
+    const colors = ['#f0d830','#7ec850','#f07820','#85b7eb','#f4c0d1'];
+    for (let i = 0; i < 30; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.style.left = Math.random()*100 + '%';
+      d.style.top = Math.random()*40 + '%';
+      d.style.background = colors[Math.floor(Math.random()*colors.length)];
+      d.style.animationDelay = Math.random()*0.6 + 's';
+      wrap.appendChild(d);
+    }
+    wrap.classList.add('show');
+    setTimeout(() => wrap.classList.remove('show'), 2200);
+  }
+
+  setDate();
+  render();
+  setInterval(() => updateSay(), 10000);
+</script>
+</body>
+</html>
